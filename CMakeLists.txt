@@ -38,15 +38,7 @@ endif()
 
 function(pi_target target)
     target_link_libraries(${target} PRIVATE logonomic_cli_addon_sdk::sdk)
-    if(WIN32)
-        target_compile_definitions(${target} PRIVATE
-            _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
-    endif()
-    if(MSVC)
-        target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
-    else()
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Werror)
-    endif()
+    logonomic_cli_addon_sdk_configure_target(${target})
 endfunction()
 
 add_library(pi_provider STATIC src/pi_launcher.cpp src/pi_preparation.cpp src/pi_lifecycle.cpp src/pi_sessions.cpp
