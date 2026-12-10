@@ -12,7 +12,7 @@ if (arguments_.includes("--version") || arguments_.includes("-v")) {
     console.log("1.9.0 (native API fixture)");
     process.exit(0);
 }
-const configuration = JSON.parse(readFileSync(process.env.VNM_PI_HOST_FIXTURE, "utf8"));
+const configuration = JSON.parse(readFileSync(new URL("../fixture.json", import.meta.url), "utf8"));
 const expected = configuration.expected;
 const extension_index = arguments_.findIndex(value => value === "--extension" || value === "-e");
 assert.ok(extension_index >= 0 && arguments_[extension_index + 1], "the actual package must supply its managed extension");

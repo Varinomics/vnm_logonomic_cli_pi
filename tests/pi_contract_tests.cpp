@@ -12,6 +12,7 @@
 #include "logonomic_cli_addon/launcher_utilities.h"
 #include "logonomic_cli_addon/lifecycle_events.h"
 #include "logonomic_cli_addon/package_source.h"
+#include "logonomic_cli_addon/session_chat.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -84,6 +85,19 @@ addon::Json_value native_body()
         {"turn_id",      addon::Json_value("root-turn-1")},
         {"attention_id", addon::Json_value("")},
     });
+}
+
+void session_chat_declaration_contract(addon::Host_simulator& host)
+{
+    addon::Contract_failure failure;
+    std::optional<addon::Session_chat_declaration> declaration;
+    for (const auto& sidecar : host.package()->sidecars) {
+        if (sidecar.capability_id == "session-chat" && sidecar.version == 2) {
+            declaration = addon::decode_session_chat_declaration(sidecar.payload, &failure);
+        }
+    }
+    check(declaration.has_value(), "the actual host admits the packaged chat declaration: " + failure.detail);
+    check(declaration->environment_names.empty(), "Pi chat needs only its private prepared binding");
 }
 
 void lifecycle_contract(addon::Host_simulator& host)
@@ -556,6 +570,7 @@ int main(int argc, char* argv[])
             telemetry_contract(host, fixtures.path);
         }
         else {
+            session_chat_declaration_contract(host);
             lifecycle_contract(host);
             launcher_contract(host, fixtures.path, fs::absolute(addon::path_from_utf8(argv[0])),
                 argc >= 3 ? argv[2] : "", argc >= 4 ? argv[3] : "");

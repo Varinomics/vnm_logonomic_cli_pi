@@ -42,10 +42,9 @@ def main():
     configuration = directory / "fixture.json"
     log = directory / "native-events.jsonl"
     configuration.write_text(json.dumps({"fixture_id": fixture_id, "log": str(log), "expected": expected}) + "\n")
-    ready = {"launcher": {"script_body": "pi --offline --model native-fixture --thinking off", "runner_key": "direct",
-                          "environment": {"PATH": str(binary) + os.pathsep + os.environ["PATH"],
-                                          "PI_CODING_AGENT_DIR": str(profile),
-                                          "VNM_PI_HOST_FIXTURE": str(configuration)}},
+    launcher = '"' + str(binary / "pi").replace('"', '"""') + '" --offline --model native-fixture --thinking off'
+    ready = {"launcher": {"script_body": launcher, "runner_key": "direct",
+                          "environment": {"PI_CODING_AGENT_DIR": str(profile)}},
              "working_directory": str(workspace), "expected": expected}
 
     def rows(kind):
