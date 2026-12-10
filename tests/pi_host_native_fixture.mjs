@@ -2,7 +2,7 @@
 // Native Pi API stand-in for the actual-host fixture, not the stock runtime.
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, createReadStream, readFileSync, realpathSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
@@ -14,14 +14,33 @@ if (arguments_.includes("--version") || arguments_.includes("-v")) {
 }
 const configuration = JSON.parse(readFileSync(new URL("../fixture.json", import.meta.url), "utf8"));
 const expected = configuration.expected;
-const extension_index = arguments_.findIndex(value => value === "--extension" || value === "-e");
-assert.ok(extension_index >= 0 && arguments_[extension_index + 1], "the actual package must supply its managed extension");
-const extension = arguments_[extension_index + 1];
-const native_extension = (await import(pathToFileURL(extension))).default;
 function record(kind, values = {})
 {
     appendFileSync(configuration.log, JSON.stringify({ kind, fixture_id: configuration.fixture_id, ...values }) + "\n");
 }
+async function runtime_identity()
+{
+    const identity = { path: process.execPath, version: process.version };
+    try {
+        identity.resolved_path = realpathSync(process.execPath);
+        const hash = createHash("sha256");
+        for await (const chunk of createReadStream(identity.resolved_path)) {
+            if (identity.header_hex === undefined) identity.header_hex = chunk.subarray(0, 4).toString("hex");
+            hash.update(chunk);
+        }
+        identity.sha256 = hash.digest("hex");
+    }
+    catch (error) {
+        identity.error = String(error);
+    }
+    return identity;
+}
+// A refused ordinary launch must retain evidence before the extension assertion.
+record("startup", { pid: process.pid, argv: arguments_, cwd: process.cwd(), node: await runtime_identity() });
+const extension_index = arguments_.findIndex(value => value === "--extension" || value === "-e");
+assert.ok(extension_index >= 0 && arguments_[extension_index + 1], "the actual package must supply its managed extension");
+const extension = arguments_[extension_index + 1];
+const native_extension = (await import(pathToFileURL(extension))).default;
 record("launch", { pid: process.pid, argv: arguments_, cwd: process.cwd(), extension,
     extension_sha256: createHash("sha256").update(readFileSync(extension)).digest("hex") });
 let session_id = randomUUID();

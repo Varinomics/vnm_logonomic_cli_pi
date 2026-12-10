@@ -15,6 +15,21 @@ import shutil
 import sys
 
 
+def file_identity(path):
+    if path is None:
+        return {"found": False}
+    try:
+        resolved = Path(path).resolve(strict=True)
+        with resolved.open("rb") as stream:
+            header = stream.read(4).hex()
+            stream.seek(0)
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        return {"found": True, "path": str(path), "resolved_path": str(resolved),
+                "header_hex": header, "sha256": digest, "executable": os.access(resolved, os.X_OK)}
+    except OSError as error:
+        return {"found": False, "path": str(path), "error": str(error)}
+
+
 def main():
     support_index = sys.argv.index("--support-directory")
     sys.path.insert(0, sys.argv[support_index + 1])
@@ -45,7 +60,9 @@ def main():
     launcher = '"' + str(binary / "pi").replace('"', '"""') + '" --offline --model native-fixture --thinking off'
     ready = {"launcher": {"script_body": launcher, "runner_key": "direct",
                           "environment": {"PI_CODING_AGENT_DIR": str(profile)}},
-             "working_directory": str(workspace), "expected": expected}
+             "working_directory": str(workspace), "expected": expected,
+             "native_lookup": {"source": "peer_environment", "node": file_identity(shutil.which("node")),
+                               "launcher": file_identity(binary / "pi")}}
 
     def rows(kind):
         return [row for row in read_records(log) if row.get("kind") == kind]
