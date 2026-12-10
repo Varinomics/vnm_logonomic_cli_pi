@@ -127,7 +127,7 @@ async function native_inputs(inputs)
 
 /** Uses the original extension's in-memory branch once per native activation.
  * Subsequent message events carry complete native content, including deltas. */
-export function install_native_chat(pi, registration_file = process.env.LOGONOMIC_PI_CHAT_REGISTRATION)
+export function install_native_chat(pi, registration_file = process.env.VNM_PI_CHAT_REGISTRATION)
 {
     if (!registration_file) {
         return;

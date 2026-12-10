@@ -487,7 +487,7 @@ export default function logonomic_pi(pi)
             return tool_result("Changed files opened in Logonomic.");
         },
     });
-    if (process.env.LOGONOMIC_PI_CHAT_REGISTRATION) {
+    if (process.env.VNM_PI_CHAT_REGISTRATION) {
         return import("./native_chat.mjs").then(module => module.install_native_chat(pi));
     }
 }

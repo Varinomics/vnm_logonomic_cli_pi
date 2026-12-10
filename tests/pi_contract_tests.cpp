@@ -450,8 +450,9 @@ void launcher_contract(addon::Host_simulator& host, const fs::path& root,
         const auto payload = success(host, {"launch-preparation", 3}, "prepare",
             addon::encode_prepare_request(request, 3));
         const auto patch = addon::decode_launch_patch(payload, &failure, 3);
-        check(patch.has_value() && addon::validate_launch_patch(*patch, request.declared_assets, request.declared_assets, &failure),
-            "SDK validates the full launch patch: " + failure.reason_code);
+        check(patch.has_value(), "SDK decodes the full launch patch: " + failure.reason_code + " " + failure.detail);
+        const bool valid = addon::validate_launch_patch(*patch, request.declared_assets, request.declared_assets, &failure);
+        check(valid, "SDK validates the full launch patch: " + failure.reason_code + " " + failure.detail);
         return *patch;
     };
     const std::vector<std::string> words = {addon::path_to_utf8(bundled / executable), "--provider", "test-provider",
@@ -472,7 +473,7 @@ void launcher_contract(addon::Host_simulator& host, const fs::path& root,
     patch = prepare(words);
     check(patch.argv == expected && patch.session_chat && patch.session_chat->available &&
         patch.session_chat->binding.find("registration_file") && patch.set.size() == 1 &&
-        patch.set.front().first == "LOGONOMIC_PI_CHAT_REGISTRATION",
+        patch.set.front().first == "VNM_PI_CHAT_REGISTRATION",
         "chat reserves one private native endpoint without changing the saved invocation");
     request.session_chat.reset();
     request.declared_assets = {std::string(k_asset)};

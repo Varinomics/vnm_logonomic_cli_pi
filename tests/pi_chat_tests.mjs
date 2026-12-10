@@ -38,7 +38,7 @@ let host;
 try {
     await emit("session_start");
     host = await package_host(driver, package_directory, platform);
-    const target = chat_target(registration_file, platform, directory);
+    const target = chat_target(registration_file, platform, directory, ["pi"]);
     target.session.provider_session_id = session_id;
     const list = () => host.invoke("session-chat", 2, "list", { ...target, cursor: "", limit: 32 });
     const candidates = await list();

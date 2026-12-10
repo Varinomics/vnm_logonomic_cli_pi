@@ -31,7 +31,7 @@ void prepare_chat(addon::Launch_patch& patch, const std::vector<std::string>& de
     auto binding = addon::Json_value::object();
     binding.set("registration_file", addon::Json_value(addon::path_to_utf8(file)));
     patch.session_chat = addon::Session_chat_preparation{true, std::move(binding), {}};
-    patch.set.emplace_back("LOGONOMIC_PI_CHAT_REGISTRATION", addon::path_to_utf8(file));
+    patch.set.emplace_back("VNM_PI_CHAT_REGISTRATION", addon::path_to_utf8(file));
 }
 
 void handle_chat(addon::Invocation_context& context)
