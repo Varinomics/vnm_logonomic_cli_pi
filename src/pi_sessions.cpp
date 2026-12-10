@@ -1,4 +1,5 @@
 #include "pi_sessions.h"
+#include "pi_chat.h"
 
 #include "pi_preparation.h"
 #include "pi_profile.h"
@@ -524,6 +525,9 @@ std::optional<cli_addon::Resume_prepare_result> prepare_resume(
     result.patch.set = launcher->leading_environment;
     result.patch.profile_storage = request.context.profile_storage;
     result.patch.account_context = request.context.account_context;
+    if (request.context.session_chat) {
+        prepare_chat(result.patch, request.context.declared_assets);
+    }
     result.acknowledgment.record_digest_hex = addon::resume_record_digest_hex(request.resume_record);
     return result;
 }

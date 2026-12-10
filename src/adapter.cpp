@@ -1,4 +1,5 @@
 #include "pi_launcher.h"
+#include "pi_chat.h"
 #include "pi_lifecycle.h"
 #include "pi_preparation.h"
 #include "pi_profile.h"
@@ -25,6 +26,10 @@ void invoke(addon::Invocation_context& context)
 {
     const auto& request = context.request();
     addon::Contract_failure failure;
+    if (request.capability.capability_id == "session-chat" && request.capability.version == 2) {
+        logonomic::pi::handle_chat(context);
+        return;
+    }
     if (request.capability.capability_id == "usage-scan" && request.capability.version == 3) {
         logonomic::pi::handle_usage_scan(context);
         return;
@@ -163,7 +168,7 @@ int main()
         {"model-context-delivery", 2}, {"coordination-delivery", 1},
         {"context-state", 2}, {"execution-context", 1}, {"model-state", 1}, {"model-catalog", 1},
         {"interactive-resume", 2}, {"interactive-resume", 3}, {"interactive-resume", 4},
-        {"conversation-export", 1},
+        {"conversation-export", 1}, {"session-chat", 2},
         {"profile-storage", 1}, {"accounts", 2},
         {"usage-scan", 3}, {"usage-session", 1}, {"usage-temporal", 1}, {"usage-cross-source-event", 1},
         {"structured-session", 3}, {"structured-model-observation", 1}, {"authoring-session", 1},

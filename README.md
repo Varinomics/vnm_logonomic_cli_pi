@@ -1,5 +1,7 @@
 # Pi for Logonomic
 
+[Live native rich chat](docs/session_chat.md) uses the existing terminal runtime with explicit conversation selection, native events and supported native input.
+
 Standalone Logonomic CLI add-on for the [Pi coding agent](https://github.com/earendil-works/pi).
 It connects Pi's native sessions and tools to Logonomic's terminal integration.
 

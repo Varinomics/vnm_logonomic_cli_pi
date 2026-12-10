@@ -41,7 +41,7 @@ function(pi_target target)
     logonomic_cli_addon_sdk_configure_target(${target})
 endfunction()
 
-add_library(pi_provider STATIC src/pi_launcher.cpp src/pi_preparation.cpp src/pi_lifecycle.cpp src/pi_sessions.cpp
+add_library(pi_provider STATIC src/pi_launcher.cpp src/pi_preparation.cpp src/pi_lifecycle.cpp src/pi_sessions.cpp src/pi_chat.cpp
     src/pi_profile.cpp src/pi_structured_tasks.cpp src/pi_usage.cpp src/pi_usage_sources.cpp)
 pi_target(pi_provider)
 target_include_directories(pi_provider PUBLIC src)
@@ -62,6 +62,7 @@ logonomic_cli_addon_package_platform(PI_PLATFORM)
 configure_file(package/logonomic-cli-addon.json.in generated/logonomic-cli-addon.json @ONLY)
 logonomic_cli_addon_add_package(pi_package logonomic.cli.pi PI_PACKAGE_DIRECTORY
     PROJECT_LICENSE LICENSE
+    SESSION_CHAT_ASSET assets/session_chat_native_endpoint.mjs
     ADAPTER pi_adapter
     HELPERS pi_helper pi_launch_bridge
     INDEX_ARGUMENTS --third-party assets/pi.svg notices/pi.txt provenance/integration.json)
@@ -97,6 +98,18 @@ find_program(PI_NODE_EXECUTABLE NAMES node node.exe)
 set(PI_TEST_PI_CLI "" CACHE FILEPATH "Optional installed Pi CLI JavaScript entrypoint for native runtime qualification")
 set(pi_contract_arguments "${PI_PACKAGE_DIRECTORY}")
 if(PI_NODE_EXECUTABLE)
+    get_target_property(PI_CHAT_SDK_SOURCE logonomic_cli_addon_sdk SOURCE_DIR)
+    add_executable(pi_chat_host_driver "${PI_CHAT_SDK_SOURCE}/tests/support/native_chat_host.cpp")
+    pi_target(pi_chat_host_driver)
+    add_dependencies(pi_chat_host_driver pi_package)
+    add_test(NAME pi_native_chat_endpoint_contract COMMAND "${PI_NODE_EXECUTABLE}"
+        "${PI_CHAT_SDK_SOURCE}/tests/session_chat_native_endpoint_tests.mjs"
+        "${PI_PACKAGE_DIRECTORY}/assets/session_chat_native_endpoint.mjs")
+    add_test(NAME pi_native_chat_contract COMMAND "${PI_NODE_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/pi_chat_tests.mjs" "${PI_PACKAGE_DIRECTORY}"
+        "${PI_CHAT_SDK_SOURCE}/tests/support/native_chat_client.mjs" "$<TARGET_FILE:pi_chat_host_driver>" "${PI_PLATFORM}")
+    set_tests_properties(pi_native_chat_endpoint_contract pi_native_chat_contract
+        PROPERTIES TIMEOUT 120 LABELS "cli-addon;native-chat-contract")
     add_test(NAME pi_usage_contract COMMAND "${PI_NODE_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/pi_usage_tests.mjs"
         "$<TARGET_FILE:logonomic_cli_addon_host_simulator>" "${PI_PACKAGE_DIRECTORY}")

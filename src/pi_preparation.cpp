@@ -1,4 +1,5 @@
 #include "pi_preparation.h"
+#include "pi_chat.h"
 #include "pi_launcher.h"
 #include "pi_profile.h"
 
@@ -112,6 +113,10 @@ std::optional<cli_addon::Launch_patch> prepare(
     patch.disposition     = addon::Launch_disposition{false, false, false};
     patch.profile_storage = request.profile_storage;
     patch.account_context = request.account_context;
+    if (request.session_chat) {
+        patch.session_chat = addon::Session_chat_preparation{
+            false, addon::Json_value::object(), "pi_native_launch_unavailable"};
+    }
     const auto launcher = resolve_interactive_launcher(request);
     if (!launcher) {
         if (request.account_context && !resolve_frozen_launcher(request.launcher,
@@ -131,6 +136,9 @@ std::optional<cli_addon::Launch_patch> prepare(
     patch.argv        = std::move(words);
     patch.set         = launcher->leading_environment;
     patch.disposition = addon::Launch_disposition{true, true, true};
+    if (request.session_chat) {
+        prepare_chat(patch, request.declared_assets);
+    }
     return patch;
 }
 

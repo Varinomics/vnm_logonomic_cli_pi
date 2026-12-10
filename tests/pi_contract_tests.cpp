@@ -463,6 +463,20 @@ void launcher_contract(addon::Host_simulator& host, const fs::path& root,
         patch.disposition->coordination_delivery && patch.set.empty() && patch.unset.empty(),
         "interactive preparation only inserts the native extension and preserves user choices");
 
+    request.session_chat = addon::Session_chat_offer{};
+    patch = prepare(words);
+    check(patch.session_chat && !patch.session_chat->available && patch.set.empty(),
+        "chat without its adopted companion assets stays explicitly unavailable");
+    request.declared_assets.insert(request.declared_assets.end(),
+        {"assets/native_chat.mjs", "assets/session_chat_native_endpoint.mjs"});
+    patch = prepare(words);
+    check(patch.argv == expected && patch.session_chat && patch.session_chat->available &&
+        patch.session_chat->binding.find("registration_file") && patch.set.size() == 1 &&
+        patch.set.front().first == "LOGONOMIC_PI_CHAT_REGISTRATION",
+        "chat reserves one private native endpoint without changing the saved invocation");
+    request.session_chat.reset();
+    request.declared_assets = {std::string(k_asset)};
+
     for (const auto argument : {"--help", "--version", "--print", "--mode", "--export", "--no-extensions", "install"}) {
         patch = prepare({words.front(), argument});
         check(!patch.disposition->prepared && !patch.disposition->lifecycle_events &&
