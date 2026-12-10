@@ -88,3 +88,35 @@ provider-prefixed `pi_native_chat_endpoint_contract` also tests the packaged
 shared endpoint. These tests do not by themselves establish stock Pi loader
 behavior or actual desktop rendering. Stock native TUI qualification uses a
 local deterministic model service and records that evidence separately.
+
+### Actual Logonomic host fixture
+
+`tests/session_chat_host_fixture.py` is a native API fixture for the separate
+Linux actual-host gate. It uses the real admitted package, normal launcher
+recognition and preparation, original PTY, and shared chat renderer. Its npm
+package and native extension API are deterministic stand-ins; a passing host
+scenario does not replace the separately recorded stock Pi runtime evidence.
+
+The peer uses the existing absolute executable selected by
+`LOGONOMIC_PROVIDER_CHAT_NODE_EXECUTABLE`. The host workflow captures that
+executable from its existing setup-node step before SDK wrappers alter PATH
+priority and passes the selector only to the peer. An invalid explicit selection
+fails without fallback. For manual invocation without the selector, the peer
+resolves `node` on its existing PATH. Either selection must resolve to an
+executable ELF file named `node`; an SDK shell wrapper is not a supported native
+Node prefix for Pi's npm-entry launcher recognition.
+
+The authored direct launcher is the selected native Node followed by the
+fixture's declared npm bin entry and `--offline --model native-fixture --thinking
+off`. It retains the fixture's working directory and `PI_CODING_AGENT_DIR`
+profile. It does not alter product PATH or supply the managed extension itself.
+The installed provider must recognize this supported shape and insert its own
+packaged extension through ordinary launch preparation.
+
+The peer records the selected executable and entry identities. The original
+process independently records its native Node path, version and SHA256, entry,
+argv and working directory before the managed-extension assertion. The scenario
+requires matching runtime path/hash, the same entry and workspace, and the
+exact original options with only the prepared extension added. Existing native
+input, session replacement, packaged extension hash and shutdown assertions
+remain part of the same host scenario.

@@ -36,7 +36,8 @@ async function runtime_identity()
     return identity;
 }
 // A refused ordinary launch must retain evidence before the extension assertion.
-record("startup", { pid: process.pid, argv: arguments_, cwd: process.cwd(), node: await runtime_identity() });
+record("startup", { pid: process.pid, entry: realpathSync(process.argv[1]), argv: arguments_,
+    cwd: process.cwd(), node: await runtime_identity() });
 const extension_index = arguments_.findIndex(value => value === "--extension" || value === "-e");
 assert.ok(extension_index >= 0 && arguments_[extension_index + 1], "the actual package must supply its managed extension");
 const extension = arguments_[extension_index + 1];
