@@ -16,8 +16,6 @@ import sys
 
 
 def file_identity(path):
-    if path is None:
-        return {"found": False}
     try:
         resolved = Path(path).resolve(strict=True)
         with resolved.open("rb") as stream:
@@ -30,27 +28,17 @@ def file_identity(path):
         return {"found": False, "path": str(path), "error": str(error)}
 
 
-def selected_node():
-    executable = os.environ.get("LOGONOMIC_PROVIDER_CHAT_NODE_EXECUTABLE")
-    source = "explicit_fixture_selection" if executable is not None else "peer_environment"
-    if executable is not None and not Path(executable).is_absolute():
-        raise ValueError("Explicit provider fixture Node executable must be an absolute path")
-    identity = file_identity(executable if executable is not None else shutil.which("node"))
-    if (not identity.get("found") or not identity.get("executable") or
-            identity.get("header_hex") != "7f454c46" or Path(identity["resolved_path"]).name != "node"):
-        raise ValueError("Pi Linux host fixture requires an existing native Node executable: " + json.dumps(identity))
-    return Path(identity["resolved_path"]), {"source": source, **identity}
-
-
 def main():
     support_index = sys.argv.index("--support-directory")
     sys.path.insert(0, sys.argv[support_index + 1])
-    from provider_chat_peer import assistant_text, parse_arguments, read_records, run_peer
+    from provider_chat_peer import assistant_text, parse_arguments, read_records, run_peer, selected_node
 
     options = parse_arguments("pi")
     directory = options.directory
     fixture_id = options.fixture_id
-    node, node_identity = selected_node()
+    node = selected_node()
+    node_identity = {"source": "explicit_fixture_selection" if "LOGONOMIC_PROVIDER_CHAT_NODE_EXECUTABLE" in os.environ
+                     else "peer_environment", **file_identity(node)}
     native = directory / "native-package"
     workspace = directory / "workspace"
     profile = directory / "profile"
