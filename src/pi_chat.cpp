@@ -6,8 +6,6 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <filesystem>
-#include <optional>
 #include <string>
 #include <utility>
 
@@ -36,19 +34,7 @@ void prepare_chat(addon::Launch_patch& patch, const std::vector<std::string>& de
 
 void handle_chat(addon::Invocation_context& context)
 {
-    static addon::Session_chat_native_bridge bridge([](
-        const addon::Session_chat_target& target,
-        addon::Invocation_context& invocation) -> std::optional<std::filesystem::path>
-    {
-        const auto* file = target.binding.find("registration_file");
-        if (invocation.cancel_requested() || !target.binding.is_object() || target.binding.as_object().size() != 1 ||
-            !file || !file->is_string() || file->as_string().find('\0') != std::string::npos)
-        {
-            return std::nullopt;
-        }
-        const auto path = addon::path_from_utf8(file->as_string());
-        return path.is_absolute() ? std::optional(path) : std::nullopt;
-    });
+    static addon::Session_chat_native_bridge bridge(addon::session_chat_registration_file);
     bridge.handle(context);
 }
 
